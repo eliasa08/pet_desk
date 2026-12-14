@@ -1,0 +1,246 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pet Desk (Web)</title>
+  <style>
+    :root { --bg:#F7F1EA; --card:#FFF9F4; --ink:#4A372D; --muted:#7A6A5E; --line:#E8DDD2; --accent:#F2E6DA; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-size: 40px; margin: 0; }
+    .sub { color:var(--muted); margin-top:4px; }
+    .grid { display:grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-top: 18px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .space { justify-content: space-between; }
+    .pill { background:#EAF3E6; color:#5A7A52; padding:6px 12px; border-radius:999px; font-weight:700; font-size:13px; }
+    .stage { background:#FFF6EE; border-radius: 14px; height: 360px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; margin:14px 0; }
+    .pet { font-size: 140px; line-height:1; filter: drop-shadow(0 18px 10px rgba(0,0,0,0.08)); transition: transform .25s ease; user-select:none; }
+    .pet.bounce { transform: translateY(-14px) scale(1.02); }
+    .pet.sleep { transform: scale(0.98) translateY(6px); filter: grayscale(0.1) drop-shadow(0 10px 8px rgba(0,0,0,0.06)); }
+    .bubble { position:absolute; top:22px; right:28px; background:white; border:1px solid #E6DAD0; padding:10px 14px; border-radius:14px; color:#5C4A3A; font-weight:600; max-width: 240px; }
+    .speech { background:#F3EBE3; padding:12px 14px; border-radius:10px; min-height:48px; color:#5C4A3A; }
+    button { background:var(--accent); border:0; color:var(--ink); padding:9px 12px; border-radius:10px; font: inherit; cursor:pointer; }
+    button:hover { filter: brightness(0.98); }
+    button.sel { outline:2px solid #DCC9B8; }
+    .skills { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .muted { color:var(--muted); font-size: 13px; }
+    label { font-size: 13px; color:var(--muted); display:block; margin-bottom:4px; }
+    input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #DCCFC6; font:inherit; background:white; }
+    .list { margin:8px 0 0; padding-left: 18px; color:#5C4A3A; }
+    .stat { display:flex; align-items:center; gap:10px; margin:8px 0; }
+    .stat .name { width:80px; font-size:13px; color:var(--muted); }
+    .bar { flex:1; height:10px; background:#EFE6DD; border-radius:999px; overflow:hidden; }
+    .bar > i { display:block; height:100%; width:50%; background:#F2C94C; }
+    .bar.pink > i { background:#F29CAB; }
+    .footer { margin-top:14px; color:var(--muted); font-size:13px; text-align:center; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .stage{height:300px;} .pet{font-size:120px;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row space">
+      <div>
+        <h1>Pet Desk</h1>
+        <div class="sub">a cozy desktop pet companion (web demo)</div>
+      </div>
+      <div class="muted" id="clock"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row space">
+          <div>
+            <div style="font-family:Georgia,serif; font-size:28px; font-weight:700" id="petName">Mochi</div>
+            <div class="muted" id="petMeta">Cat · curious and cozy</div>
+          </div>
+          <div class="pill" id="mood">Happy</div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="bubble" id="bubble">Hi there!</div>
+          <div class="pet" id="pet">🐱</div>
+        </div>
+
+        <div class="speech" id="speech">Your pet is ready to hang out.</div>
+
+        <div style="margin-top:14px; font-weight:700; font-size:13px; color:#6A5A50;">Skills</div>
+        <div class="skills" id="skills"></div>
+
+        <div class="row" style="margin-top:14px;">
+          <button id="feedBtn">🍪 Feed treat</button>
+          <button id="petBtn">🫧 Pet</button>
+          <button id="surpriseBtn">🎲 Surprise</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700; font-size:18px; margin-bottom:8px;">Choose your pet</div>
+        <div class="row" id="petChoices"></div>
+
+        <div style="font-weight:700; font-size:18px; margin:18px 0 8px;">Pet stats</div>
+        <div class="stat"><div class="name">Energy</div><div class="bar"><i id="energyBar" style="width:78%"></i></div></div>
+        <div class="stat"><div class="name">Affection</div><div class="bar pink"><i id="affBar" style="width:62%"></i></div></div>
+
+        <div style="font-weight:700; font-size:18px; margin:18px 0 8px;">Need a hand?</div>
+        <label for="ask">Ask for a break idea, water reminder, or a focus tip</label>
+        <div class="row" style="flex-wrap:nowrap;">
+          <input id="ask" placeholder="e.g. I need a break" />
+          <button id="askBtn" style="white-space:nowrap;">Ask</button>
+        </div>
+
+        <div style="font-weight:700; font-size:18px; margin:18px 0 8px;">Reminders</div>
+        <label for="remText">Reminder</label>
+        <input id="remText" placeholder="Drink some water" />
+        <div class="row" style="margin-top:8px;">
+          <input id="remMin" type="number" min="1" max="240" value="10" style="max-width:100px" />
+          <span class="muted">minutes</span>
+          <button id="remBtn">+ Add</button>
+        </div>
+        <ul class="list" id="remList"></ul>
+      </div>
+    </div>
+
+    <div class="footer">Tip: your pet follows a gentle daily rhythm — play during the day, rest at night. This is the web demo; the full desktop UI is in <code>pet_app.py</code>.</div>
+  </div>
+
+  <script>
+    const PETS = [
+      { id:'cat', name:'Mochi', emoji:'🐱', personality:'curious and cozy', skills:['Sit','High Five','Nap','Stretch','Spin','Dance','Pounce','Meow'] },
+      { id:'dog', name:'Biscuit', emoji:'🐶', personality:'loyal and cheerful', skills:['Sit','High Five','Nap','Stretch','Fetch','Bark','Roll Over','Dance'] },
+      { id:'bunny', name:'Pip', emoji:'🐰', personality:'gentle and bouncy', skills:['Sit','High Five','Nap','Stretch','Hop','Wiggle Ears','Snuggle','Dance'] },
+      { id:'panda', name:'Bao', emoji:'🐼', personality:'calm and cuddly', skills:['Sit','High Five','Nap','Stretch','Wave','Eat Bamboo','Roll','Dance'] },
+      { id:'fox', name:'Maple', emoji:'🦊', personality:'playful and bright', skills:['Sit','High Five','Nap','Stretch','Pounce','Howl','Sneak','Dance'] },
+    ];
+    let current = 0;
+    let energy = 78;
+    let affection = 62;
+    const reminders = [];
+
+    const el = (id) => document.getElementById(id);
+    const petEl = el('pet');
+    const speech = el('speech');
+    const bubble = el('bubble');
+
+    function renderPetChoices() {
+      const root = el('petChoices');
+      root.innerHTML = '';
+      PETS.forEach((p, i) => {
+        const b = document.createElement('button');
+        b.textContent = `${p.emoji} ${p.name}`;
+        b.className = i === current ? 'sel' : '';
+        b.onclick = () => { current = i; sync(); say(`${p.name} is here! ${p.name} is ${p.personality}.`); };
+        root.appendChild(b);
+      });
+    }
+
+    function renderSkills() {
+      const root = el('skills');
+      root.innerHTML = '';
+      PETS[current].skills.forEach(s => {
+        const b = document.createElement('button');
+        b.textContent = s;
+        b.onclick = () => doSkill(s);
+        root.appendChild(b);
+      });
+    }
+
+    function sync() {
+      const p = PETS[current];
+      el('petName').textContent = p.name;
+      el('petMeta').textContent = `${p.id[0].toUpperCase()+p.id.slice(1)} · ${p.personality}`;
+      petEl.textContent = p.emoji;
+      el('energyBar').style.width = energy + '%';
+      el('affBar').style.width = affection + '%';
+      const hour = new Date().getHours();
+      const sleepy = hour >= 22 || hour < 7;
+      el('mood').textContent = sleepy ? 'Sleepy' : (energy < 25 ? 'Tired' : (affection > 75 ? 'Loved' : 'Happy'));
+      document.body.style.background = sleepy ? '#F2EEE9' : '#F7F1EA';
+      renderPetChoices();
+      renderSkills();
+    }
+
+    function say(text) { speech.textContent = text; bubble.textContent = text.length > 42 ? text.slice(0,39)+'...' : text; }
+
+    function animate(kind) {
+      petEl.className = 'pet ' + (kind === 'sleep' ? 'sleep' : 'bounce');
+      setTimeout(() => { petEl.className = 'pet' + (kind === 'sleep' ? ' sleep' : ''); }, 900);
+    }
+
+    function bump(e=0,a=0){ energy = Math.max(0, Math.min(100, energy+e)); affection = Math.max(0, Math.min(100, affection+a)); sync(); }
+
+    function doSkill(skill) {
+      const p = PETS[current];
+      const s = skill.toLowerCase();
+      if (s.includes('nap') || s.includes('sleep')) { animate('sleep'); bump(10,2); say(`${p.name} curls up for a cozy nap.`); }
+      else if (s.includes('fetch')) { animate(); bump(-5,6); say(`${p.name} chases the ball and brings it back!`); }
+      else if (s.includes('dance') || s.includes('spin') || s.includes('hop') || s.includes('pounce')) { animate(); bump(-4,5); say(`${p.name} does a happy ${skill.toLowerCase()}!`); }
+      else if (s.includes('high five')) { animate(); bump(-2,5); say(`${p.name} gives you a big high five!`); }
+      else { animate(); bump(-1,3); say(`${p.name} does "${skill}" beautifully.`); }
+    }
+
+    function localReply(text) {
+      const t = text.toLowerCase();
+      const name = PETS[current].name;
+      if (t.match(/stretch|break|διάλειμμα|ξεκούρ/)) return `${name} suggests: stand up, roll your shoulders, and take 3 slow breaths.`;
+      if (t.match(/water|νερό|drink|πιω/)) return `${name} says: a sip of water would be perfect right now.`;
+      if (t.match(/focus|work|δουλει|συγκέντρωση/)) return `${name} tip: try a 25-minute focus sprint, then a 5-minute break.`;
+      if (t.match(/tired|sleep|κουρα|ύπνο/)) return `${name} notices you're tired. A short rest might help.`;
+      if (t.match(/hello|hi|hey|γεια/)) return `${name} says hi! Ready for a cozy work session together.`;
+      return `${name} heard: “${text}”. I'm here to keep you company while you work!`;
+    }
+
+    function addReminder() {
+      const text = el('remText').value.trim();
+      const min = Math.max(1, Math.min(240, parseInt(el('remMin').value || '10', 10)));
+      if (!text) return;
+      reminders.push({ text, due: Date.now() + min*60000, done:false });
+      el('remText').value = '';
+      renderReminders();
+      say(`Okay! I'll remind you: "${text}" in ${min} min.`);
+    }
+
+    function renderReminders() {
+      const root = el('remList');
+      root.innerHTML = '';
+      reminders.forEach(r => {
+        const li = document.createElement('li');
+        const left = Math.round((r.due - Date.now())/60000);
+        li.textContent = r.done ? `✓ ${r.text}` : `${r.text} (${left <= 0 ? 'due now' : 'in '+left+'m'})`;
+        root.appendChild(li);
+      });
+    }
+
+    function tick() {
+      el('clock').textContent = new Date().toLocaleString([], { weekday:'long', hour:'2-digit', minute:'2-digit' });
+      let fired = false;
+      reminders.forEach(r => {
+        if (!r.done && r.due <= Date.now()) {
+          r.done = true; fired = true;
+          say(`⏰ Reminder: ${r.text}`);
+          alert(`${PETS[current].name} reminds you: ${r.text}`);
+        }
+      });
+      if (fired) renderReminders();
+      if (Math.random() < 0.02) { petEl.classList.add('bounce'); setTimeout(()=>petEl.classList.remove('bounce'), 500); }
+      sync();
+    }
+
+    el('feedBtn').onclick = () => { bump(10,5); animate(); say(`You gave ${PETS[current].name} a treat! Yum!`); };
+    el('petBtn').onclick = () => { bump(1,8); animate(); say(`${PETS[current].name} loves the pets. ♡`); };
+    el('surpriseBtn').onclick = () => { const skills = PETS[current].skills; doSkill(skills[Math.floor(Math.random()*skills.length)]); };
+    el('askBtn').onclick = () => { const v = el('ask').value.trim(); if(!v) return; el('ask').value=''; say(localReply(v)); animate(); bump(0,1); };
+    el('ask').addEventListener('keydown', (e) => { if (e.key === 'Enter') el('askBtn').click(); });
+    el('remBtn').onclick = addReminder;
+
+    renderReminders();
+    sync();
+    say('Your pet is ready to hang out.');
+    setInterval(tick, 15000);
+    tick();
+  </script>
+</body>
+</html>
+
